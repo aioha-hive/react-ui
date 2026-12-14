@@ -70,24 +70,26 @@ export const AccountDiscovery = ({ provider, options, onPrevious, onNext }: Acco
   }
   if (isPrompt)
     return (
-      <div className="flex-col gap-20 my-3">
-        <svg
-          className="w-20 h-20 mx-auto text-gray-900 dark:text-gray-100"
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-            d="M6 15h12M6 6h12m-6 12h.01M7 21h10a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1Z"
-          />
-        </svg>
-        <div className="text-lg my-3 text-gray-900 dark:text-gray-100 text-center">
-          {m.t('auth.device.approval')}
+      <div className="aioha-view">
+        <div className="flex-col gap-20 my-3">
+          <svg
+            className="w-20 h-20 mx-auto text-gray-900 dark:text-gray-100"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.5"
+              d="M6 15h12M6 6h12m-6 12h.01M7 21h10a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1Z"
+            />
+          </svg>
+          <div className="text-lg my-3 text-gray-900 dark:text-gray-100 text-center">
+            {m.t('auth.device.approval')}
+          </div>
         </div>
       </div>
     )

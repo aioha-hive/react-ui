@@ -31,6 +31,7 @@ const AiohaModalInner = ({
   const isInactive = Object.keys(otherUsers).length > 0 && !aioha.isLoggedIn()
   const [switchingUser, setSwitchingUser] = useState<boolean>(isInactive)
   const [addingAcc, setAddingAcc] = useState<boolean>(false)
+  const [viewDirection, setViewDirection] = useState<'forward' | 'back'>('forward')
   const [visible, setVisible] = useState(displayed)
 
   useEffect(() => {
@@ -48,6 +49,8 @@ const AiohaModalInner = ({
 
   if (!displayed && !visible) return <></>
   const closing = !displayed
+  const loggedIn = aioha.isLoggedIn() || Object.keys(otherUsers).length > 0
+  const viewKey = !loggedIn ? 'login' : switchingUser ? (addingAcc ? 'add-account' : 'switch-user') : 'user'
   const resolvedDir: 'ltr' | 'rtl' =
     dir === 'auto' ? (typeof document !== 'undefined' && document.dir === 'rtl' ? 'rtl' : m.getDir()) : dir
   return (
@@ -70,57 +73,71 @@ const AiohaModalInner = ({
           }`}
           onMouseDown={(e) => e.stopPropagation()}
         >
-          {aioha.isLoggedIn() || Object.keys(otherUsers).length > 0 ? (
-            switchingUser ? (
-              !addingAcc ? (
-                <SwitchUserModal
-                  onClose={onClose}
-                  onSelect={(newUser: string) => {
-                    if (newUser !== user) aioha.switchUser(newUser)
-                    setSwitchingUser(false)
-                  }}
-                  onAddAcc={() => setAddingAcc(true)}
-                />
+          <div key={viewKey} className={`aioha-view ${viewDirection === 'back' ? 'is-back' : ''}`}>
+            {loggedIn ? (
+              switchingUser ? (
+                !addingAcc ? (
+                  <SwitchUserModal
+                    onClose={onClose}
+                    onSelect={(newUser: string) => {
+                      if (newUser !== user) aioha.switchUser(newUser)
+                      setViewDirection('back')
+                      setSwitchingUser(false)
+                    }}
+                    onAddAcc={() => {
+                      setViewDirection('forward')
+                      setAddingAcc(true)
+                    }}
+                  />
+                ) : (
+                  <LoginModal
+                    loginTitle={m.t('user.addAccount')}
+                    loginHelpUrl={loginHelpUrl}
+                    loginOptions={loginOptions}
+                    discOptions={discOptions}
+                    arrangement={arrangement}
+                    forceShowProviders={forceShowProviders}
+                    onLogin={(r) => {
+                      setViewDirection('forward')
+                      setAddingAcc(false)
+                      setSwitchingUser(false)
+                      if (typeof onLogin === 'function') onLogin(r)
+                    }}
+                    onClose={onClose}
+                    onCancel={() => {
+                      setViewDirection('back')
+                      setAddingAcc(false)
+                    }}
+                  />
+                )
               ) : (
-                <LoginModal
-                  loginTitle={m.t('user.addAccount')}
-                  loginHelpUrl={loginHelpUrl}
-                  loginOptions={loginOptions}
-                  discOptions={discOptions}
-                  arrangement={arrangement}
-                  forceShowProviders={forceShowProviders}
-                  onLogin={(r) => {
-                    setAddingAcc(false)
-                    setSwitchingUser(false)
-                    if (typeof onLogin === 'function') onLogin(r)
-                  }}
+                <UserModal
+                  imageServer={imageServer}
+                  explorerUrl={explorerUrl}
                   onClose={onClose}
-                  onCancel={() => setAddingAcc(false)}
+                  onSwitchUser={() => {
+                    setViewDirection('forward')
+                    setSwitchingUser(true)
+                  }}
                 />
               )
             ) : (
-              <UserModal
-                imageServer={imageServer}
-                explorerUrl={explorerUrl}
+              <LoginModal
+                loginTitle={loginTitle}
+                loginHelpUrl={loginHelpUrl}
+                loginOptions={loginOptions}
+                discOptions={discOptions}
+                arrangement={arrangement}
+                forceShowProviders={forceShowProviders}
+                onLogin={(r) => {
+                  setViewDirection('forward')
+                  setSwitchingUser(false)
+                  if (typeof onLogin === 'function') onLogin(r)
+                }}
                 onClose={onClose}
-                onSwitchUser={() => setSwitchingUser(true)}
               />
-            )
-          ) : (
-            <LoginModal
-              loginTitle={loginTitle}
-              loginHelpUrl={loginHelpUrl}
-              loginOptions={loginOptions}
-              discOptions={discOptions}
-              arrangement={arrangement}
-              forceShowProviders={forceShowProviders}
-              onLogin={(r) => {
-                setSwitchingUser(false)
-                if (typeof onLogin === 'function') onLogin(r)
-              }}
-              onClose={onClose}
-            />
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

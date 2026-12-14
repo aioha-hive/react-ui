@@ -37,6 +37,7 @@ export const LoginModal = ({
   const { aioha } = useAioha()
   const m = useMessages()
   const [page, setPage] = useState(0)
+  const [pageDirection, setPageDirection] = useState<'forward' | 'back'>('forward')
   const [chosenProvider, setProvider] = useState<Providers>()
   const [error, setError] = useState('')
   const [hiveAuthPl, setHiveAuthPl] = useState<{ payload: string; cancel: () => void }>()
@@ -44,6 +45,7 @@ export const LoginModal = ({
     const handler = (payload: string, _: any, cancel: () => void) => {
       setError('')
       setHiveAuthPl({ payload, cancel })
+      setPageDirection('forward')
       setPage(2)
     }
     aioha.on('hiveauth_login_request', handler)
@@ -60,7 +62,10 @@ export const LoginModal = ({
     })
     if (!loginResult.success) {
       setError(loginResult.error)
-      if (provider !== Providers.HiveSigner) setPage(1)
+      if (provider !== Providers.HiveSigner) {
+        setPageDirection('back')
+        setPage(1)
+      }
     } else {
       if (typeof onLogin === 'function') onLogin(loginResult)
       onClose(false)
@@ -82,47 +87,55 @@ export const LoginModal = ({
       </div>
       <div className="p-4 md:p-5">
         {!!error && <ErrorAlert error={error} />}
-        {page === 0 ? (
-          <ProviderSelection
-            helpUrl={loginHelpUrl}
-            forceShow={forceShowProviders}
-            arrangement={arrangement}
-            onCancel={onCancel}
-            onSelected={async (provider) => {
-              if (!aioha.isProviderEnabled(provider)) {
-                if (ProviderInfo[provider].url) window.open(ProviderInfo[provider].url, '_blank', 'noopener,noreferrer')
-                return
-              }
-              setProvider(provider)
-              if (provider === Providers.HiveSigner) {
-                await login(provider, '', {})
-              } else if (ProviderInfo[provider].discovery) {
+        <div key={page} className={`aioha-view ${pageDirection === 'back' ? 'is-back' : ''}`}>
+          {page === 0 ? (
+            <ProviderSelection
+              helpUrl={loginHelpUrl}
+              forceShow={forceShowProviders}
+              arrangement={arrangement}
+              onCancel={onCancel}
+              onSelected={async (provider) => {
+                if (!aioha.isProviderEnabled(provider)) {
+                  if (ProviderInfo[provider].url) window.open(ProviderInfo[provider].url, '_blank', 'noopener,noreferrer')
+                  return
+                }
+                setProvider(provider)
+                if (provider === Providers.HiveSigner) {
+                  await login(provider, '', {})
+                } else if (ProviderInfo[provider].discovery) {
+                  setError('')
+                  setPageDirection('forward')
+                  setPage(3)
+                } else {
+                  setError('')
+                  setPageDirection('forward')
+                  setPage(1)
+                }
+              }}
+            />
+          ) : page === 1 ? (
+            <UsernameInput
+              onPrevious={() => {
                 setError('')
-                setPage(3)
-              } else {
-                setError('')
-                setPage(1)
-              }
-            }}
-          />
-        ) : page === 1 ? (
-          <UsernameInput
-            onPrevious={() => {
-              setError('')
-              setPage(0)
-            }}
-            onNext={(username) => login(chosenProvider!, username, loginOptions)}
-          />
-        ) : page === 2 ? (
-          <HiveAuthQR payload={hiveAuthPl!.payload} cancel={hiveAuthPl!.cancel} />
-        ) : page === 3 ? (
-          <AccountDiscovery
-            provider={chosenProvider!}
-            onPrevious={() => setPage(0)}
-            onNext={(username, info) => login(chosenProvider!, username, { ...loginOptions, paths: info.map((v) => v.path) })}
-            options={discOptions}
-          />
-        ) : null}
+                setPageDirection('back')
+                setPage(0)
+              }}
+              onNext={(username) => login(chosenProvider!, username, loginOptions)}
+            />
+          ) : page === 2 ? (
+            <HiveAuthQR payload={hiveAuthPl!.payload} cancel={hiveAuthPl!.cancel} />
+          ) : page === 3 ? (
+            <AccountDiscovery
+              provider={chosenProvider!}
+              onPrevious={() => {
+                setPageDirection('back')
+                setPage(0)
+              }}
+              onNext={(username, info) => login(chosenProvider!, username, { ...loginOptions, paths: info.map((v) => v.path) })}
+              options={discOptions}
+            />
+          ) : null}
+        </div>
       </div>
     </>
   )
