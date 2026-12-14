@@ -31,8 +31,23 @@ const AiohaModalInner = ({
   const isInactive = Object.keys(otherUsers).length > 0 && !aioha.isLoggedIn()
   const [switchingUser, setSwitchingUser] = useState<boolean>(isInactive)
   const [addingAcc, setAddingAcc] = useState<boolean>(false)
+  const [visible, setVisible] = useState(displayed)
 
-  if (!displayed) return <></>
+  useEffect(() => {
+    if (displayed) {
+      setVisible(true)
+      return
+    }
+    if (!visible) return
+    const timeout = window.setTimeout(
+      () => setVisible(false),
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 100
+    )
+    return () => window.clearTimeout(timeout)
+  }, [displayed, visible])
+
+  if (!displayed && !visible) return <></>
+  const closing = !displayed
   const resolvedDir: 'ltr' | 'rtl' =
     dir === 'auto' ? (typeof document !== 'undefined' && document.dir === 'rtl' ? 'rtl' : m.getDir()) : dir
   return (
@@ -42,13 +57,17 @@ const AiohaModalInner = ({
       aria-modal="true"
       aria-labelledby="aioha-modal-title"
       dir={resolvedDir}
-      className="overflow-y-auto overflow-x-hidden fixed top-0 inset-x-0 z-50 flex justify-center items-center w-full md:inset-0 h-full bg-black/60"
+      className={`aioha-modal-overlay overflow-y-auto overflow-x-hidden fixed inset-0 z-50 flex justify-center items-center w-full h-dvh bg-black/50 backdrop-blur-sm ${
+        closing ? 'is-closing' : ''
+      }`}
       onMouseDown={() => onClose(false)}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose(false) }}
     >
-      <div className={`relative p-4 ${arrangement === 'grid' ? 'md:max-w-xl max-w-md' : 'max-w-md'} max-h-full`}>
+      <div className={`relative w-full p-4 ${arrangement === 'grid' ? 'max-w-md md:max-w-xl' : 'max-w-md'}`}>
         <div
-          className="relative bg-white rounded-lg shadow-sm dark:bg-gray-700 min-w-sm"
+          className={`aioha-modal-panel relative w-full min-w-0 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-xl ring-1 ring-black/5 dark:bg-gray-700 dark:ring-white/10 ${
+            closing ? 'is-closing' : ''
+          }`}
           onMouseDown={(e) => e.stopPropagation()}
         >
           {aioha.isLoggedIn() || Object.keys(otherUsers).length > 0 ? (

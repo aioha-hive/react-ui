@@ -15,7 +15,7 @@
     "start": "vite",
     "dev": "vite",
     "clean": "rm -r dist/*",
-    "build": "tsc --p ./tsconfig.build.json && npx @tailwindcss/cli -o dist/build.css --minify && cp -r lib/icons dist/",
+    "build": "tsc --p ./tsconfig.build.json && npx @tailwindcss/cli -i src/index.css -o dist/build.css --minify && cp -r lib/icons dist/",
     "prepublish": "pnpm run clean; pnpm run build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0"
   },

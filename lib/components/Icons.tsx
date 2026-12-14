@@ -3,7 +3,7 @@ import React from 'react'
 export const CloseIcon = ({ srDesc = 'Close modal' }: { srDesc?: string }) => {
   return (
     <>
-      <svg className="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+      <svg className="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
         <path
           stroke="currentColor"
           strokeLinecap="round"
@@ -41,12 +41,14 @@ export const EditIcon = () => {
 
 export const EyeIcon = ({ size = 6 }: { size?: number }) => {
   const sizes: { [s: number]: string } = {
+    5: 'w-5 h-5',
     6: 'w-6 h-6',
+    8: 'w-8 h-8',
     12: 'w-12 h-12'
   }
   return (
     <svg
-      className={`${sizes[size]} ms-[-2.5px] me-[-2.5px] text-gray-800 dark:text-white`}
+      className={`${sizes[size]} text-gray-800 dark:text-white`}
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       fill="none"

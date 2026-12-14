@@ -8,18 +8,39 @@ import { useMessages } from '../../i18n.js'
 type ProviderCb = (provider: Providers) => any
 export type Arrangement = 'list' | 'grid'
 
-export const Badge = ({ children }: { children?: ReactNode }) => {
+export const Badge = ({ children, className = '' }: { children?: ReactNode; className?: string }) => {
   return (
-    <span className="inline-flex items-center justify-center px-2 py-0.5 ms-3 text-xs font-medium text-gray-500 bg-gray-200 rounded-sm dark:bg-gray-700 dark:text-gray-400">
+    <span
+      className={`inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-200 rounded-md dark:bg-gray-800 dark:text-gray-200 ${className}`}
+    >
       {children}
     </span>
+  )
+}
+
+const ProviderIcon = ({ provider, size = 'sm' }: { provider: Providers; size?: 'sm' | 'lg' }) => {
+  const { icon, iconDark } = ProviderInfo[provider]
+  const iconClass = size === 'sm' ? 'h-5 w-5' : 'h-8 w-8'
+  if (provider === Providers.ViewOnly) return <EyeIcon size={size === 'sm' ? 5 : 8} />
+  return !!iconDark ? (
+    <>
+      <svg aria-hidden="true" className={`${iconClass} block dark:hidden`}>
+        <image href={icon} className={iconClass} />
+      </svg>
+      <svg aria-hidden="true" className={`${iconClass} hidden dark:block`}>
+        <image href={iconDark} className={iconClass} />
+      </svg>
+    </>
+  ) : (
+    <svg aria-hidden="true" className={iconClass}>
+      <image href={icon} className={iconClass} />
+    </svg>
   )
 }
 
 const ProviderBtn = ({ provider, forceShow, onClick }: { provider: Providers; forceShow: boolean; onClick: ProviderCb }) => {
   const { aioha } = useAioha()
   const m = useMessages()
-  const { icon, iconDark } = ProviderInfo[provider]
   const name =
     provider === Providers.ViewOnly
       ? m.t('wallet.provider.viewOnly')
@@ -36,27 +57,14 @@ const ProviderBtn = ({ provider, forceShow, onClick }: { provider: Providers; fo
     <li>
       <button
         type="button"
-        className="flex items-center w-full p-3 text-base font-bold text-gray-900 rounded-lg bg-gray-50 hover:bg-gray-100 group hover:shadow-sm hover:cursor-pointer dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white"
+        className="flex items-center gap-3 w-full p-3 text-sm font-medium text-gray-900 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 hover:shadow-sm hover:cursor-pointer dark:border-gray-500/60 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white"
         onClick={() => onClick(provider)}
       >
-        {provider === Providers.ViewOnly ? (
-          <EyeIcon />
-        ) : !!iconDark ? (
-          <>
-            <svg aria-hidden="true" className="h-5 aspect-square block dark:hidden">
-              <image href={icon} className="h-5" />
-            </svg>
-            <svg aria-hidden="true" className="h-5 aspect-square hidden dark:block">
-              <image href={iconDark} className="h-5" />
-            </svg>
-          </>
-        ) : (
-          <svg aria-hidden="true" className="h-5 aspect-square">
-            <image href={icon} className="h-5" />
-          </svg>
-        )}
-        <span className="flex-1 ms-3 whitespace-nowrap">{name}</span>
-        {badge ? <Badge>{badge}</Badge> : null}
+        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-gray-200 bg-white dark:border-gray-500/60 dark:bg-gray-700">
+          <ProviderIcon provider={provider} />
+        </span>
+        <span className="min-w-0 flex-1 text-start break-words">{name}</span>
+        {badge ? <Badge className="flex-none">{badge}</Badge> : null}
       </button>
     </li>
   ) : null
@@ -65,36 +73,29 @@ const ProviderBtn = ({ provider, forceShow, onClick }: { provider: Providers; fo
 const ProviderBtnGrid = ({ provider, forceShow, onClick }: { provider: Providers; forceShow: boolean; onClick: ProviderCb }) => {
   const { aioha } = useAioha()
   const m = useMessages()
-  const { icon, iconDark } = ProviderInfo[provider]
   const name =
     provider === Providers.ViewOnly
       ? m.t('wallet.provider.viewOnly')
       : provider === Providers.Custom
         ? m.t('wallet.provider.other')
         : ProviderInfo[provider].name
+  const badge =
+    provider === Providers.Keychain
+      ? m.t('wallet.badge.popular')
+      : provider === Providers.MetaMaskSnap
+        ? m.t('wallet.badge.snap')
+        : ProviderInfo[provider].loginBadge
   return aioha.isProviderEnabled(provider) || (forceShow && aioha.isProviderRegistered(provider)) ? (
     <button
       type="button"
-      className="flex flex-col items-center w-34 p-6 rounded-lg bg-gray-50 hover:bg-gray-100 group hover:shadow-sm hover:cursor-pointer dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-white"
+      className="flex flex-col items-center justify-center gap-3 w-full min-h-32 p-4 text-sm font-medium text-gray-900 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 hover:shadow-sm hover:cursor-pointer dark:border-gray-500/60 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white"
       onClick={() => onClick(provider)}
     >
-      {provider === Providers.ViewOnly ? (
-        <EyeIcon size={12} />
-      ) : !!iconDark ? (
-        <>
-          <svg aria-hidden="true" className="h-12 aspect-square block dark:hidden">
-            <image href={icon} className="h-12" />
-          </svg>
-          <svg aria-hidden="true" className="h-12 aspect-square hidden dark:block">
-            <image href={iconDark} className="h-12" />
-          </svg>
-        </>
-      ) : (
-        <svg aria-hidden="true" className="h-12 aspect-square">
-          <image href={icon} className="h-12" />
-        </svg>
-      )}
-      <span className="mt-4 text-base font-bold dark:text-white whitespace-nowrap">{name}</span>
+      <span className="flex h-14 w-14 flex-none items-center justify-center rounded-xl border border-gray-200 bg-white dark:border-gray-500/60 dark:bg-gray-700">
+        <ProviderIcon provider={provider} size="lg" />
+      </span>
+      <span className="text-center text-sm font-medium leading-snug break-words">{name}</span>
+      {badge ? <Badge>{badge}</Badge> : null}
     </button>
   ) : null
 }

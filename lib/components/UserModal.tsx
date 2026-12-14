@@ -22,7 +22,7 @@ export const UserModal = ({
     <>
       <button
         type="button"
-        className="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white"
+        className="absolute top-2.5 end-2.5 text-gray-500 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-10 h-10 ms-auto inline-flex justify-center items-center dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white"
         onClick={() => onClose(false)}
         aria-label={m.t('modal.close')}
       >
@@ -31,7 +31,7 @@ export const UserModal = ({
       <div className="p-4 md:p-5 flex flex-col place-content-center text-center">
         <div className="my-3">
           <img className="w-16 h-16 mx-auto rounded-full" src={`${imageServer}/u/${user}/avatar`} alt={m.t('user.avatarAlt', { user: user ?? '' })} />
-          <h3 id="aioha-modal-title" className="text-lg font-semibold my-2 text-gray-900 dark:text-white">{user}</h3>
+          <h3 id="aioha-modal-title" className="text-lg font-semibold tracking-tight my-2 text-gray-900 dark:text-white">{user}</h3>
         </div>
         <div className="flex flex-col rounded-md shadow-xs mx-auto w-full" role="group">
           <button
