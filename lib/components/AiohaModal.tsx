@@ -63,7 +63,7 @@ const AiohaModalInner = ({
       onMouseDown={() => onClose(false)}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose(false) }}
     >
-      <div className={`relative w-full p-4 ${arrangement === 'grid' ? 'max-w-md md:max-w-xl' : 'max-w-md'}`}>
+      <div className="relative w-full p-4 max-w-md md:has-[.aioha-provider-grid]:max-w-xl">
         <div
           className={`aioha-modal-panel relative w-full min-w-0 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-xl ring-1 ring-black/5 dark:bg-gray-700 dark:ring-white/10 ${
             closing ? 'is-closing' : ''
