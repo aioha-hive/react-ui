@@ -37,7 +37,7 @@ export const LoginModal = ({
   const { aioha } = useAioha()
   const m = useMessages()
   const [page, setPage] = useState(0)
-  const [pageDirection, setPageDirection] = useState<'forward' | 'back'>('forward')
+  const [pageDirection, setPageDirection] = useState<'forward' | 'back' | 'none'>('forward')
   const [chosenProvider, setProvider] = useState<Providers>()
   const [error, setError] = useState('')
   const [hiveAuthPl, setHiveAuthPl] = useState<{ payload: string; cancel: () => void }>()
@@ -63,7 +63,7 @@ export const LoginModal = ({
     if (!loginResult.success) {
       setError(loginResult.error)
       if (provider !== Providers.HiveSigner) {
-        setPageDirection('back')
+        setPageDirection('none')
         setPage(1)
       }
     } else {
@@ -72,6 +72,7 @@ export const LoginModal = ({
     }
     return loginResult
   }
+  const viewClass = pageDirection === 'none' ? '' : `aioha-view ${pageDirection === 'back' ? 'is-back' : ''}`
   return (
     <>
       <div className="sticky top-0 z-10 flex items-center justify-between p-4 md:p-5 border-b rounded-t bg-white dark:bg-gray-700 dark:border-gray-600">
@@ -87,7 +88,7 @@ export const LoginModal = ({
       </div>
       <div className="p-4 md:p-5">
         {!!error && <ErrorAlert error={error} />}
-        <div key={page} className={`aioha-view ${pageDirection === 'back' ? 'is-back' : ''}`}>
+        <div key={page} className={viewClass}>
           {page === 0 ? (
             <ProviderSelection
               helpUrl={loginHelpUrl}
