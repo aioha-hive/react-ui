@@ -4,6 +4,7 @@ import { CloseIcon, EditIcon, PlusIcon } from './Icons.js'
 import { RightAngledArrow, RmRowIcon } from './TableUtils.js'
 import { Badge } from './login/ProviderSelection.js'
 import { useMessages } from '../i18n.js'
+import { ProviderInfo } from './ProviderInfo.js'
 
 export interface SwitchUserModalProps {
   onClose: Dispatch<SetStateAction<boolean>>
@@ -57,7 +58,7 @@ export const SwitchUserModal = ({ onClose, onSelect, onAddAcc }: SwitchUserModal
                   <div className="text-sm font-medium text-gray-900 dark:text-gray-100">{user}</div>
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap">
-                  <Badge>{provider}</Badge>
+                  <Badge>{!!provider ? ProviderInfo[provider].name : ''}</Badge>
                 </td>
                 {editing ? <RmRowIcon w={12} srDesc={m.t('user.removeAccount')} /> : <RightAngledArrow w={12} />}
               </tr>
@@ -81,7 +82,7 @@ export const SwitchUserModal = ({ onClose, onSelect, onAddAcc }: SwitchUserModal
                   <div className="text-sm font-medium text-gray-900 dark:text-gray-100">{u}</div>
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap">
-                  <Badge>{otherUsers[u]}</Badge>
+                  <Badge>{ProviderInfo[otherUsers[u]].name}</Badge>
                 </td>
                 {editing ? <RmRowIcon w={12} srDesc={m.t('user.removeAccount')} /> : <RightAngledArrow w={12} />}
               </tr>
