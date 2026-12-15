@@ -79,5 +79,21 @@ export const AiohaPage = () => {
 |`imageServer`|❌|Image server URL for user avatar.|https://images.hive.blog|
 |`explorerUrl`|❌|Hive block explorer URL.|https://hivehub.dev|
 |`forceShowProviders`|❌|List of `Providers` to force show as login option, which must be registered already. Clicking on unavailable providers displayed will open the URL of the provider landing page.|*[]*|
+|`colorScheme`|❌|Named color scheme for the modal (e.g. `red`, `green`, `blue`). See [Color scheme](#color-scheme).|*undefined*|
 
 ℹ️ Note: `hiveauth.cbWait` in `loginOptions` will be overriden as `AiohaModal` will handle the presentation of HiveAuth QR codes.
+
+## Color scheme
+
+Pass the `colorScheme` property to recolor the modal with a named color preset. The preset changes the neutral palette used for the panel, surfaces, borders and text while keeping the existing light and dark mode behavior.
+
+```tsx
+<AiohaModal
+  displayed={modalDisplayed}
+  colorScheme="red"
+  loginOptions={{ msg: 'Login', keyType: KeyTypes.Posting }}
+  onClose={setModalDisplayed}
+/>
+```
+
+Accepted values: `default`, `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink` and `rose`.

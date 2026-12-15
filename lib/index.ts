@@ -10,3 +10,5 @@ export {
   loadLocale
 } from './i18n.js'
 export type { Messages, DefaultMessages, MessageId, Catalog, MessageVars, Direction } from './i18n.js'
+export { COLOR_SCHEMES } from './color-scheme.js'
+export type { ColorScheme } from './color-scheme.js'

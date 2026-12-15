@@ -4,12 +4,14 @@ import { LoginModal, LoginModalProps } from './LoginModal.js'
 import { UserModal, UserModalProps } from './UserModal.js'
 import { SwitchUserModal } from './SwitchUserModal.js'
 import { defaultMessages, MessagesProvider, useMessages, type Messages } from '../i18n.js'
+import { colorSchemeClass, type ColorScheme } from '../color-scheme.js'
 
 interface ModalProps extends LoginModalProps, Omit<UserModalProps, 'onSwitchUser'> {
   displayed?: boolean
   language?: string
   dir?: 'ltr' | 'rtl' | 'auto'
   messages?: Messages
+  colorScheme?: ColorScheme
 }
 
 const AiohaModalInner = ({
@@ -23,6 +25,7 @@ const AiohaModalInner = ({
   arrangement = 'list',
   imageServer,
   explorerUrl,
+  colorScheme,
   onLogin,
   onClose
 }: ModalProps) => {
@@ -49,6 +52,7 @@ const AiohaModalInner = ({
 
   if (!displayed && !visible) return <></>
   const closing = !displayed
+  const schemeClass = colorSchemeClass(colorScheme)
   const loggedIn = aioha.isLoggedIn() || Object.keys(otherUsers).length > 0
   const viewKey = !loggedIn ? 'login' : switchingUser ? (addingAcc ? 'add-account' : 'switch-user') : 'user'
   const resolvedDir: 'ltr' | 'rtl' =
@@ -60,7 +64,8 @@ const AiohaModalInner = ({
       aria-modal="true"
       aria-labelledby="aioha-modal-title"
       dir={resolvedDir}
-      className={`aioha-modal-overlay overflow-y-auto overflow-x-hidden fixed inset-0 z-50 flex justify-center items-center w-full h-dvh bg-black/50 backdrop-blur-sm ${
+      data-color-scheme={colorScheme && colorScheme !== 'default' ? colorScheme : undefined}
+      className={`${schemeClass ? `${schemeClass} ` : ''}aioha-modal-overlay overflow-y-auto overflow-x-hidden fixed inset-0 z-50 flex justify-center items-center w-full h-dvh bg-black/50 backdrop-blur-sm ${
         closing ? 'is-closing' : ''
       }`}
       onMouseDown={() => onClose(false)}

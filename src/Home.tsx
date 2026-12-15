@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useAioha, AiohaModal, defaultMessages } from '../lib'
+import { useAioha, AiohaModal, defaultMessages, COLOR_SCHEMES, type ColorScheme } from '../lib'
 import { KeyTypes } from '@aioha/aioha'
 import { ChainIcon } from './Icons'
 
@@ -56,6 +56,7 @@ export const Home = () => {
   const [aiohaModalDisplayed, setAiohaModalDisplayed] = useState(false)
   const [language, setLanguage] = useState('en')
   const [dir, setDir] = useState<'auto' | 'ltr' | 'rtl'>('auto')
+  const [colorScheme, setColorScheme] = useState<ColorScheme>('default')
   const { user } = useAioha()
 
   const handleLanguageChange = async (code: string) => {
@@ -104,11 +105,26 @@ export const Home = () => {
             <option value="rtl">rtl</option>
           </select>
         </label>
+        <label className="text-sm text-gray-700 dark:text-gray-200 inline-flex items-center gap-2">
+          <span>Color scheme</span>
+          <select
+            className="text-sm rounded-lg border border-gray-300 bg-white text-gray-900 px-2 py-1.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:outline-hidden"
+            value={colorScheme}
+            onChange={(e) => setColorScheme(e.target.value as ColorScheme)}
+          >
+            {COLOR_SCHEMES.map((scheme) => (
+              <option key={scheme} value={scheme}>
+                {scheme}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <AiohaModal
         displayed={aiohaModalDisplayed}
         language={language}
         dir={dir}
+        colorScheme={colorScheme}
         loginOptions={{
           msg: 'Hello World',
           keyType: KeyTypes.Posting
